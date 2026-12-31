@@ -173,6 +173,10 @@ describe('locked until ready', () => {
       body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }),
     });
     expect(mcp.status).toBe(200);
+    const getMcp = await call(env, '/mcp', { headers: { ...headers, accept: 'text/event-stream' } });
+    expect(getMcp.status).toBe(405);
+    expect(getMcp.headers.get('allow')).toBe('POST');
+    expect(((await getMcp.json()) as { error: { code: number } }).error.code).toBe(-32000);
   });
 
   it('refuses dates that are not dates and clamps limits', async () => {

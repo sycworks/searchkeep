@@ -330,6 +330,19 @@ app.all('/mcp', async (c) => {
   const origin = new URL(c.req.url).origin;
   const auth = c.get('auth');
   if (!auth.ok) return mcpLockedResponse(lockedMessage({ state: 'no_access' }, origin));
+  // This server never pushes, so there is no SSE stream to open. Answer at once
+  // instead of holding the stream open until the SDK's first keep-alive: clients
+  // that wait for the stream before finishing the handshake would stall for it.
+  if (c.req.method === 'GET') {
+    return new Response(
+      JSON.stringify({
+        jsonrpc: '2.0',
+        error: { code: -32000, message: 'Method not allowed: this server offers no SSE stream.' },
+        id: null,
+      }),
+      { status: 405, headers: { allow: 'POST', 'content-type': 'application/json' } },
+    );
+  }
   await attachStore(c);
   const report = await readiness(c);
   if (report.state !== 'ready') return mcpLockedResponse(lockedMessage(report, origin));
