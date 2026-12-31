@@ -38,6 +38,16 @@ async function rpc(body: unknown, d = deps()) {
 }
 
 describe('mcp', () => {
+  it('answers GET /mcp with 405 instead of an open SSE stream', async () => {
+    const res = await handleMcpRequest(
+      new Request('https://sk.example.com/mcp', { method: 'GET', headers: { accept: 'text/event-stream' } }),
+      deps(),
+    );
+    expect(res.status).toBe(405);
+    expect(res.headers.get('allow')).toBe('POST');
+    expect(((await res.json()) as any).error.code).toBe(-32000);
+  });
+
   it('initializes statelessly', async () => {
     const { status, json } = await rpc({
       jsonrpc: '2.0',

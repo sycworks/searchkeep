@@ -773,6 +773,19 @@ export function createSearchkeepMcpServer(deps: McpDeps): McpServer {
  * transport per request, JSON responses (no SSE sessions to keep alive).
  */
 export async function handleMcpRequest(request: Request, deps: McpDeps): Promise<Response> {
+  // This server never pushes, so there is no SSE stream to open. Answer at once
+  // instead of holding the stream open until the SDK's first keep-alive: clients
+  // that wait for the stream before finishing the handshake would stall for it.
+  if (request.method === 'GET') {
+    return new Response(
+      JSON.stringify({
+        jsonrpc: '2.0',
+        error: { code: -32000, message: 'Method not allowed: this server offers no SSE stream.' },
+        id: null,
+      }),
+      { status: 405, headers: { allow: 'POST', 'content-type': 'application/json' } },
+    );
+  }
   const server = createSearchkeepMcpServer(deps);
   const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
   await server.connect(transport);

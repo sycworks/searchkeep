@@ -38,7 +38,7 @@ Routes served by the Worker:
 | `/setup`      | Setup guide (generic steps only, never shows data)                                |
 | `/healthz`    | Liveness check, returns only `{"ok":true}`                                        |
 | `/robots.txt` | Disallows all crawlers, so the deployment is never indexed                        |
-| `/mcp`        | MCP endpoint (Streamable HTTP, stateless)                                         |
+| `/mcp`        | MCP endpoint (Streamable HTTP, stateless; `GET` answers 405, `Allow: POST`)       |
 | `/api/status` | Readiness state and checks                                                        |
 | `/api/*`      | JSON API used by the dashboard (see below)                                        |
 
